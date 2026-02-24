@@ -81,6 +81,7 @@ logger.info("Application initialized successfully")
 
 
 @app.get("/healthz")
+@app.get("/api/healthz")
 async def health_check() -> dict:
     """
     Health check endpoint (no authentication required for Docker healthcheck).
@@ -95,6 +96,7 @@ async def health_check() -> dict:
 
 
 @app.post("/sessions", response_model=SessionCreateResponse)
+@app.post("/api/sessions", response_model=SessionCreateResponse)
 @require_api_key
 @limiter.limit(f"{RATE_LIMITS['session_creation_per_hour']}/hour")
 async def create_session(request: Request) -> SessionCreateResponse:
@@ -119,6 +121,7 @@ async def create_session(request: Request) -> SessionCreateResponse:
 
 
 @app.delete("/sessions/{session_id}", response_model=DeleteSessionResponse)
+@app.delete("/api/sessions/{session_id}", response_model=DeleteSessionResponse)
 @require_api_key
 async def delete_session(request: Request, session_id: str) -> DeleteSessionResponse:
     """
@@ -135,6 +138,7 @@ async def delete_session(request: Request, session_id: str) -> DeleteSessionResp
 
 
 @app.post("/sessions/{session_id}/messages")
+@app.post("/api/sessions/{session_id}/messages")
 @require_api_key
 @limiter.limit(f"{RATE_LIMITS['messages_per_hour']}/hour")
 async def stream_message(request: Request, session_id: str, payload: MessageRequest) -> StreamingResponse:
